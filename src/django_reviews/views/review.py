@@ -34,6 +34,7 @@ from django_reviews.settings import (
 )
 from django_reviews.utils.decorators import authorize_api
 from django_reviews.utils.pagination import paginate
+from django_reviews.utils.throttling import ReviewCreateThrottle, throttled
 
 logger = logging.getLogger("process")
 
@@ -85,10 +86,10 @@ def reviews_view(request, channel_idx=None, *args, **kwargs):
 
     @authenticate
     @require_authentication
+    @throttled(ReviewCreateThrottle)
     @parse_body(ReviewRequest.Schema)
     def post(request, channel_idx, body: ReviewRequest, *args, **kwargs):
         customer = request.user.customer
-        rate_payload = []
         if Review.objects.filter(customer=customer, product__sku=body.sku).exists():
             raise BadRequest("You can't add more than one review for one product.")
 
@@ -128,10 +129,11 @@ def reviews_view(request, channel_idx=None, *args, **kwargs):
                 average_rate=sum_of_rates / number_of_rates,
             )
             review.save()
-            for rate in body.ratings:
-                rates_for_review = Rate(rate=rate.rate, rating_name=rate.rating_name, review=review)
-                rates_for_review.save()
-                rate_payload.append(rates_for_review)
+            # bulk_create sends no post_save: the average is recalculated once, after every rate is stored
+            rate_payload = Rate.objects.bulk_create(
+                [Rate(rate=rate.rate, rating_name=rate.rating_name, review=review) for rate in body.ratings]
+            )
+            review.calculate_average_rate()
         final_data = model_to_dict(review, exclude=["id", "product", "customer"])
         final_data["uuid"] = review.uuid
         if rate_payload:

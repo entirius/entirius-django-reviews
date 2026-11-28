@@ -90,6 +90,12 @@ Zapytanie z paginacją:
 Dodaję recenzję do bazy danych oraz wysyła ją do Magento. Recenzji przy tworzeniu nadawany jest uuid oraz status pending.
 Wymaga autoryzacji użytkownikiem.
 
+Każda ocena (`rate`) mieści się w skali `MIN_RATE` (domyślnie 1) do `MAX_RATE` (domyślnie 5); `ratings` ma co najwyżej
+tyle pozycji, ile nazw w `RATINGS_NAME`, i jedną ocenę na `rating_name`. Inaczej odpowiedź 400 (błąd walidacji).
+
+Limit na klienta: scope `reviews_create` w `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` (domyślnie `20/hour`). Po
+przekroczeniu odpowiedź 429 z nagłówkiem `Retry-After` i `meta.status` `THROTTLED`; recenzja nie jest zapisywana.
+
 ```json
 {
     "sku": "TANA-BLACK/WHITE-36",

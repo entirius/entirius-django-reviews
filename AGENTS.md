@@ -32,7 +32,10 @@ Product reviews and ratings — distribution `entirius-django-reviews`, Django a
 - **API** (`views/`, `urls.py`): built on `django_utils.api` (decorators, exceptions, paginated
   responses) — not DRF. Public GET listing + authenticated submit/patch.
 - **Admin** (`admin.py`): moderation of reviews and CSV import of ratings.
-- **Domain** (`domain/`): marshmallow-dataclass DTOs and the review importer.
+- **Domain** (`domain/`): marshmallow-dataclass DTOs and the review importer. A POST carries at most
+  `len(RATINGS_NAME)` ratings, one per `rating_name`, each `rate` within `MIN_RATE`..`MAX_RATE`.
+- **Throttle** (`utils/throttling.py`): `ReviewCreateThrottle` (scope `reviews_create`, per customer) on the v1
+  POST through the `throttled` decorator, below `authenticate`.
 - **Workers** (`worker/`): average-rating recalculation and read-model fill from PIM.
 - **BI** (`bi.py`): `bievents` events for review calculations and Magento sends.
 
@@ -60,7 +63,9 @@ Read via `getattr(settings, ...)` (see `settings.py`), all with defaults:
 | `MAX_REVIEW_TITLE_LENGTH` | `128` | max review title length |
 | `RATINGS_NAME` | `["rating"]` | allowed rating criteria |
 | `AVAILABLE_REVIEW_SOURCE` | `["self/volkanos"]` | allowed review sources |
+| `MIN_RATE` | `1` | min rating value |
 | `MAX_RATE` | `5` | max rating value |
+| `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["reviews_create"]` | `20/hour` | review POST, per customer; missing or malformed → the default |
 | `API_BASE_URL` | `"api"` | API path prefix |
 | `OVERWRITE_RATES` | `False` | PATCH overwrites ratings vs. appends |
 | `MAGENTO2_URL_FOR_CHECKOUT_EXPORT` | `None` | Magento base URL for review export |

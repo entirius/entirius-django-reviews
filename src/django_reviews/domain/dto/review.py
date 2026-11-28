@@ -8,7 +8,7 @@ from itertools import groupby
 from typing import ClassVar
 
 import marshmallow.validate
-from marshmallow import Schema, fields, pre_load
+from marshmallow import Schema, ValidationError, fields, pre_load
 from marshmallow_dataclass import add_schema, dataclass
 
 from django_reviews.enum import ReviewType
@@ -17,6 +17,7 @@ from django_reviews.settings import (
     MAX_RATE,
     MAX_REVIEW_DETAIL_LENGTH,
     MAX_REVIEW_TITLE_LENGTH,
+    MIN_RATE,
     RATINGS_NAME,
 )
 
@@ -36,9 +37,15 @@ class FieldSorter(Sorter):
 @add_schema
 @dataclass
 class ReviewRatingsData:
-    rate: float = field(metadata={"validate": marshmallow.validate.Range(max=MAX_RATE)})
+    rate: float = field(metadata={"validate": marshmallow.validate.Range(min=MIN_RATE, max=MAX_RATE)})
     rating_name: str = field(metadata={"validate": marshmallow.validate.OneOf(RATINGS_NAME)})
     Schema: ClassVar[type[Schema]] = Schema
+
+
+def one_rate_per_rating_name(ratings: list[ReviewRatingsData]) -> None:
+    names = [rating.rating_name for rating in ratings]
+    if len(names) != len(set(names)):
+        raise ValidationError("At most one rate per rating_name.")
 
 
 @add_schema
@@ -47,7 +54,11 @@ class ReviewRequest:
     sku: str
     title: str = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_TITLE_LENGTH)})
     detail: str = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_DETAIL_LENGTH)})
-    ratings: list[ReviewRatingsData] = field(metadata={"validate": marshmallow.validate.Length(min=1)})
+    ratings: list[ReviewRatingsData] = field(
+        metadata={
+            "validate": [marshmallow.validate.Length(min=1, max=len(RATINGS_NAME)), one_rate_per_rating_name],
+        }
+    )
     source: str | None = field(metadata={"validate": marshmallow.validate.OneOf(AVAILABLE_REVIEW_SOURCE)})
     name: str | None
     Schema: ClassVar[type[Schema]] = Schema
