@@ -29,6 +29,9 @@ JWT_SECRET = "test-jwt-secret-not-for-production"
 # T9N
 T9N_DEFAULT_LANG = "en"
 
+# Reviews: three rating criteria, as in docs/reviews_api.md
+RATINGS_NAME = ["rating", "quality", "delivery"]
+
 # bievents-based modules read these at import time (django_reviews.bi)
 BI_ENVIRONMENT = "test-local"
 BI_BUSINESS_UNIT = "test"
