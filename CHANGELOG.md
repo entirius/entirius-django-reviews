@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.1 — 2026-11-29
 
 - The review POST (customer JWT) is throttled per customer: scope `reviews_create` in
   `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]`, `20/hour` when the scope is missing or malformed. Over the limit the
