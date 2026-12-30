@@ -34,6 +34,9 @@ Product reviews and ratings — distribution `entirius-django-reviews`, Django a
 - **Admin** (`admin.py`): moderation of reviews and CSV import of ratings.
 - **Domain** (`domain/`): marshmallow-dataclass DTOs and the review importer. A POST carries at most
   `len(RATINGS_NAME)` ratings, one per `rating_name`, each `rate` within `MIN_RATE`..`MAX_RATE`.
+- **Plain text** (`utils/plain_text.py`): `Review.save()` drops markup from `name`, `title` and `detail` whatever the
+  way in (POST, PATCH, CSV import, admin); nothing is HTML-escaped, clients escape on display. `QuerySet.update()` and
+  `bulk_create()` bypass it.
 - **Throttle** (`utils/throttling.py`): `ReviewCreateThrottle` (scope `reviews_create`, per customer) on the v1
   POST through the `throttled` decorator, below `authenticate`.
 - **Workers** (`worker/`): average-rating recalculation and read-model fill from PIM.
@@ -61,6 +64,7 @@ Read via `getattr(settings, ...)` (see `settings.py`), all with defaults:
 |---|---|---|
 | `MAX_REVIEW_DETAIL_LENGTH` | `4000` | max review body length |
 | `MAX_REVIEW_TITLE_LENGTH` | `128` | max review title length |
+| `MAX_REVIEW_NAME_LENGTH` | `128` | max author name length in POST and PATCH (the Magento nickname column) |
 | `RATINGS_NAME` | `["rating"]` | allowed rating criteria |
 | `AVAILABLE_REVIEW_SOURCE` | `["self/volkanos"]` | allowed review sources |
 | `MIN_RATE` | `1` | min rating value |

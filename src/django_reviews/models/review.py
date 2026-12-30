@@ -25,6 +25,7 @@ from django_reviews.settings import (
     MAX_REVIEW_TITLE_LENGTH,
     RATINGS_NAME,
 )
+from django_reviews.utils.plain_text import to_plain_text
 
 logger = logging.getLogger("process")
 
@@ -72,6 +73,8 @@ class Review(models.Model):
         super().save()
 
     def save(self, *args, **kwargs):
+        self.name, self.title, self.detail = map(to_plain_text, (self.name, self.title, self.detail))
+
         if len(str(self.title)) > MAX_REVIEW_TITLE_LENGTH:
             raise BadRequest(f"The review title should be shorter than {MAX_REVIEW_TITLE_LENGTH} characters.")
 
@@ -95,7 +98,7 @@ class Review(models.Model):
                 name = self.name
             else:
                 if FIRST_PLUS_LASTNAME_WHEN_REVIEW_NAME_BLANK:
-                    name = f"{self.customer.first_name} {self.customer.last_name}"
+                    name = to_plain_text(f"{self.customer.first_name} {self.customer.last_name}")
 
             magento_client: Magento2Client = Magento2Client(base_url=MAGENTO_URL, access_token=MAGENTO_TOKEN)
             data = ReviewPayload(

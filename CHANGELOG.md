@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `name`, `title` and `detail` of a review are stored as plain text, whatever the way in (POST, PATCH, CSV import,
+  admin): HTML tags are dropped, `<br>` and `</p>` become a new line, a `<` that could still open a tag becomes `‹`.
+  `5 < 10`, `<3` and `&` stay as typed and nothing is HTML-escaped, so clients escape the text once on display.
+  Reviews stored earlier are cleaned on their next save. The Magento export sends the stored text.
+- `name` is limited to `MAX_REVIEW_NAME_LENGTH` characters (new setting, default `128`) in POST and PATCH; a longer one
+  answers 400. A name of markup alone counts as blank. A name derived from the customer is cut to the limit.
+
 ## 3.0.1 — 2026-11-29
 
 - The review POST (customer JWT) is throttled per customer: scope `reviews_create` in

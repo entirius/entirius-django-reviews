@@ -16,6 +16,7 @@ from django_reviews.settings import (
     AVAILABLE_REVIEW_SOURCE,
     MAX_RATE,
     MAX_REVIEW_DETAIL_LENGTH,
+    MAX_REVIEW_NAME_LENGTH,
     MAX_REVIEW_TITLE_LENGTH,
     MIN_RATE,
     RATINGS_NAME,
@@ -60,7 +61,7 @@ class ReviewRequest:
         }
     )
     source: str | None = field(metadata={"validate": marshmallow.validate.OneOf(AVAILABLE_REVIEW_SOURCE)})
-    name: str | None
+    name: str | None = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_NAME_LENGTH)})
     Schema: ClassVar[type[Schema]] = Schema
 
 
@@ -68,7 +69,7 @@ class ReviewRequest:
 @dataclass
 class ReviewRequestPatch:
     sku: str | None
-    name: str | None
+    name: str | None = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_NAME_LENGTH)})
     title: str | None = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_TITLE_LENGTH)})
     detail: str | None = field(metadata={"validate": marshmallow.validate.Length(max=MAX_REVIEW_DETAIL_LENGTH)})
     ratings: list[ReviewRatingsData] | None = field(metadata={"validate": marshmallow.validate.Length(min=1)})

@@ -93,6 +93,10 @@ Wymaga autoryzacji użytkownikiem.
 Każda ocena (`rate`) mieści się w skali `MIN_RATE` (domyślnie 1) do `MAX_RATE` (domyślnie 5); `ratings` ma co najwyżej
 tyle pozycji, ile nazw w `RATINGS_NAME`, i jedną ocenę na `rating_name`. Inaczej odpowiedź 400 (błąd walidacji).
 
+`title`, `detail` i `name` są zapisywane jako czysty tekst (także przy PATCH i imporcie CSV): znaczniki HTML są
+usuwane, `<br>` i `</p>` zamieniane na nową linię, a `5 < 10` i `&` zostają bez zmian. `name` ma co najwyżej
+`MAX_REVIEW_NAME_LENGTH` znaków (domyślnie 128), dłuższe daje 400.
+
 Limit na klienta: scope `reviews_create` w `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` (domyślnie `20/hour`). Po
 przekroczeniu odpowiedź 429 z nagłówkiem `Retry-After` i `meta.status` `THROTTLED`; recenzja nie jest zapisywana.
 

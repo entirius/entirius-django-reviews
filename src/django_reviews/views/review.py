@@ -30,10 +30,12 @@ from django_reviews.models import ProductRepresentation, Rate, Review, ReviewTyp
 from django_reviews.settings import (
     FILL_BLANK_NAME_AS_N_SLASH_A,
     FIRST_PLUS_LASTNAME_WHEN_REVIEW_NAME_BLANK,
+    MAX_REVIEW_NAME_LENGTH,
     OVERWRITE_RATES,
 )
 from django_reviews.utils.decorators import authorize_api
 from django_reviews.utils.pagination import paginate
+from django_reviews.utils.plain_text import to_plain_text
 from django_reviews.utils.throttling import ReviewCreateThrottle, throttled
 
 logger = logging.getLogger("process")
@@ -102,7 +104,7 @@ def reviews_view(request, channel_idx=None, *args, **kwargs):
             for rate in body.ratings:
                 sum_of_rates += rate.rate
 
-            if not body.name:
+            if not to_plain_text(body.name):  # a name of markup alone is a blank name
                 if FIRST_PLUS_LASTNAME_WHEN_REVIEW_NAME_BLANK:
                     if not customer.user.first_name and not customer.user.last_name:
                         if FILL_BLANK_NAME_AS_N_SLASH_A:
@@ -110,7 +112,8 @@ def reviews_view(request, channel_idx=None, *args, **kwargs):
                         else:
                             raise BadRequest("You must provide a name.")
                     else:
-                        body.name = f"{customer.user.first_name} {customer.user.last_name}"
+                        full_name = f"{customer.user.first_name} {customer.user.last_name}"
+                        body.name = full_name[:MAX_REVIEW_NAME_LENGTH]
                 else:
                     if FILL_BLANK_NAME_AS_N_SLASH_A:
                         body.name = "N/A"

@@ -6,6 +6,8 @@ from django.conf import settings
 
 MAX_REVIEW_DETAIL_LENGTH = getattr(settings, "MAX_REVIEW_DETAIL_LENGTH", 4000)
 MAX_REVIEW_TITLE_LENGTH = getattr(settings, "MAX_REVIEW_TITLE_LENGTH", 128)
+# The Magento nickname column holds 128 characters, ours 256.
+MAX_REVIEW_NAME_LENGTH = getattr(settings, "MAX_REVIEW_NAME_LENGTH", 128)
 RATINGS_NAME = getattr(settings, "RATINGS_NAME", ["rating"])
 AVAILABLE_REVIEW_SOURCE = getattr(settings, "AVAILABLE_REVIEW_SOURCE", ["self/volkanos"])
 MIN_RATE = getattr(settings, "MIN_RATE", 1)
